@@ -23,7 +23,7 @@
         if(v === '1') localStorage.setItem('ym_internal','1');
         if(v === '0') localStorage.removeItem('ym_internal');
         if(v !== null){ q.delete('internal'); history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash); }
-        if(localStorage.getItem('ym_internal') === '1') dataLayer.push({traffic_type:'internal'});
+        if(localStorage.getItem('ym_internal') === '1'){ dataLayer.push({traffic_type:'internal'}); gtag('set',{traffic_type:'internal'}); }
       }catch(e){}
     })();
   </script>
