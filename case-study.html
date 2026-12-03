@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Case study: how I built this site | Yasmine Makia</title>
+  <meta name="description" content="Live case study: Consent Mode v2, CNIL-compliant banner, GTM tagging plan, GA4 setup and a RAG-style chatbot on Cloudflare Workers.">
+  <link rel="preconnect" href="https://fonts.bunny.net" crossorigin>
+  <link href="https://fonts.bunny.net/css?family=inter:300,400,500,600|playfair-display:400,400i,500i&display=swap" rel="stylesheet">
+  <style>
+    :root{--bg:#120a1f;--glass:rgba(255,255,255,.045);--line:rgba(214,170,255,.16);--pink:#f2a7d8;--pink2:#e879c6;--violet:#9b6bff;--cyan:#5ee7ff;--text:#efe6ff;--muted:#a898c2}
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;line-height:1.7;font-size:16px;overflow-x:hidden}
+    .aurora{position:fixed;inset:-20%;z-index:-2;filter:blur(80px);opacity:.7;
+      background:radial-gradient(40% 35% at 15% 15%,rgba(155,107,255,.45),transparent 70%),radial-gradient(35% 30% at 85% 10%,rgba(232,121,198,.32),transparent 70%),radial-gradient(40% 35% at 60% 95%,rgba(94,231,255,.12),transparent 70%);
+      animation:drift 24s ease-in-out infinite alternate}
+    @keyframes drift{to{transform:translate3d(4%,-3%,0) rotate(6deg) scale(1.06)}}
+    .grid{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.3;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:56px 56px;
+      mask-image:radial-gradient(ellipse at 50% 0%,#000 10%,transparent 70%);-webkit-mask-image:radial-gradient(ellipse at 50% 0%,#000 10%,transparent 70%)}
+    .wrap{max-width:920px;margin:0 auto;padding:36px 24px 100px}
+    a{color:var(--pink)}
+    .back{display:inline-flex;gap:8px;text-decoration:none;color:var(--muted);font-size:14px}
+    .back:hover{color:var(--pink)}
+    .tag{display:inline-flex;align-items:center;gap:8px;font:500 11px/1 ui-monospace,Menlo,monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--cyan);border:1px solid rgba(94,231,255,.3);border-radius:99px;padding:7px 12px;background:rgba(94,231,255,.05)}
+    .tag i{width:6px;height:6px;border-radius:50%;background:var(--cyan);box-shadow:0 0 10px var(--cyan)}
+    h1{font-weight:300;font-size:clamp(38px,6vw,62px);line-height:1.06;margin:18px 0 14px;letter-spacing:-.02em}
+    h1 em{font-family:"Playfair Display",Georgia,serif;font-weight:400;background:linear-gradient(120deg,#f2a7d8,#e879c6 40%,#9b6bff 80%);-webkit-background-clip:text;background-clip:text;color:transparent}
+    .lead{color:var(--muted);font-size:18px;max-width:680px;margin:0 0 28px}
+    .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:0 0 30px}
+    .stat{background:var(--glass);border:1px solid var(--line);border-radius:14px;padding:16px;text-align:center}
+    .stat b{display:block;font-size:28px;font-weight:300}
+    .stat span{font-size:12px;color:var(--muted)}
+    nav.toc{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 34px}
+    nav.toc a{font:500 12px ui-monospace,Menlo,monospace;text-decoration:none;color:var(--text);padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:var(--glass)}
+    nav.toc a:hover{border-color:var(--pink)}
+    section{background:var(--glass);border:1px solid var(--line);border-radius:18px;padding:26px 28px;margin:0 0 18px;backdrop-filter:blur(10px)}
+    section h2{display:flex;align-items:baseline;gap:12px;margin:0 0 12px;font-size:22px;font-weight:500}
+    section h2 .n{font-family:"Playfair Display",Georgia,serif;font-style:italic;color:var(--pink);font-size:26px}
+    h3{font-size:15px;font-weight:600;margin:18px 0 6px;color:var(--text)}
+    p,li{color:var(--muted)}
+    strong{color:var(--text);font-weight:500}
+    ul{padding-left:20px}
+    code{font:13px ui-monospace,Menlo,monospace;color:var(--pink);background:rgba(242,167,216,.08);padding:1px 6px;border-radius:6px}
+    pre{margin:12px 0;padding:14px 16px;border-radius:12px;background:rgba(10,6,20,.85);border:1px solid var(--line);overflow-x:auto;font:12.5px/1.6 ui-monospace,Menlo,monospace;color:#d9ccf2}
+    pre .c{color:#7d6f98}
+    .scroll{overflow-x:auto}
+    table{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0}
+    th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+    th{font:500 11px ui-monospace,Menlo,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--text)}
+    td{color:var(--muted)}
+    .diagram{margin:14px 0 4px;padding:10px;border-radius:14px;background:rgba(10,6,20,.6);border:1px solid var(--line)}
+    .diagram svg{width:100%;height:auto;display:block}
+    .lesson{border-left:2px solid var(--cyan);padding:2px 0 2px 16px;margin:14px 0}
+    .lesson b{color:var(--cyan);font:500 11px ui-monospace,Menlo,monospace;letter-spacing:.1em;text-transform:uppercase}
+    .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+    .chips span{font:12px ui-monospace,Menlo,monospace;padding:6px 10px;border-radius:8px;border:1px solid var(--line);color:var(--text)}
+    .cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+    .btn{display:inline-block;padding:12px 20px;border-radius:10px;text-decoration:none;font:500 14px Inter,sans-serif}
+    .btn.p{background:linear-gradient(135deg,#f2a7d8,#e879c6);color:#2a0f2a;box-shadow:0 10px 40px rgba(232,121,198,.35)}
+    .btn.g{border:1px solid var(--line);color:var(--text)}
+    footer{text-align:center;color:var(--muted);font-size:13px;margin-top:40px}
+    @media (max-width:700px){.stats{grid-template-columns:repeat(2,1fr)}section{padding:20px}}
+    @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+  </style>
+</head>
+<body>
+  <div class="aurora" aria-hidden="true"></div><div class="grid" aria-hidden="true"></div>
+  <main class="wrap">
+    <a class="back" href="/">&larr; Back to yasminemakia.com</a>
+    <div style="margin-top:34px"><span class="tag"><i></i>Live case study</span></div>
+    <h1>How I built <em>this site's</em><br>data &amp; AI stack</h1>
+    <p class="lead">This portfolio is also a working example of what I do: privacy-first tracking with GTM and GA4, a documented tagging plan, and an AI assistant grounded in a curated knowledge base. Open your browser dev tools: everything described here is running on this page.</p>
+
+    <div class="stats">
+      <div class="stat"><b>0</b><span>hits before consent</span></div>
+      <div class="stat"><b>11</b><span>custom events</span></div>
+      <div class="stat"><b>1</b><span>regex-routed GA4 tag</span></div>
+      <div class="stat"><b>0</b><span>chat messages stored</span></div>
+    </div>
+
+    <nav class="toc" aria-label="Contents">
+      <a href="#arch">01 Architecture</a><a href="#consent">02 Consent</a><a href="#plan">03 Tagging plan</a>
+      <a href="#ga4">04 GTM &amp; GA4</a><a href="#chat">05 AI assistant</a><a href="#lessons">06 Debugging notes</a>
+    </nav>
+
+    <section id="arch">
+      <h2><span class="n">01</span>Architecture</h2>
+      <p>A static site on GitHub Pages, with two data flows: <strong>measurement</strong> (only after consent) and <strong>the AI assistant</strong> (server-side, key never exposed).</p>
+      <div class="diagram">
+        <svg viewBox="0 0 860 300" role="img" aria-label="Architecture diagram">
+          <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#a898c2"/></marker></defs>
+          <g font-family="Inter,sans-serif" font-size="13" fill="#efe6ff">
+            <rect x="10" y="110" width="130" height="70" rx="12" fill="rgba(242,167,216,.12)" stroke="#f2a7d8"/><text x="75" y="140" text-anchor="middle">Visitor</text><text x="75" y="160" text-anchor="middle" font-size="11" fill="#a898c2">browser</text>
+            <rect x="190" y="30" width="150" height="60" rx="12" fill="rgba(155,107,255,.12)" stroke="#9b6bff"/><text x="265" y="56" text-anchor="middle">Consent banner</text><text x="265" y="74" text-anchor="middle" font-size="11" fill="#a898c2">Consent Mode v2</text>
+            <rect x="390" y="30" width="130" height="60" rx="12" fill="rgba(155,107,255,.12)" stroke="#9b6bff"/><text x="455" y="56" text-anchor="middle">dataLayer</text><text x="455" y="74" text-anchor="middle" font-size="11" fill="#a898c2">11 events</text>
+            <rect x="570" y="30" width="120" height="60" rx="12" fill="rgba(155,107,255,.12)" stroke="#9b6bff"/><text x="630" y="56" text-anchor="middle">GTM</text><text x="630" y="74" text-anchor="middle" font-size="11" fill="#a898c2">consent-gated</text>
+            <rect x="735" y="30" width="115" height="60" rx="12" fill="rgba(94,231,255,.10)" stroke="#5ee7ff"/><text x="792" y="56" text-anchor="middle">GA4</text><text x="792" y="74" text-anchor="middle" font-size="11" fill="#a898c2">filters, dims</text>
+            <rect x="190" y="210" width="150" height="60" rx="12" fill="rgba(155,107,255,.12)" stroke="#9b6bff"/><text x="265" y="236" text-anchor="middle">Chat widget</text><text x="265" y="254" text-anchor="middle" font-size="11" fill="#a898c2">the bird</text>
+            <rect x="390" y="210" width="180" height="60" rx="12" fill="rgba(155,107,255,.12)" stroke="#9b6bff"/><text x="480" y="236" text-anchor="middle">Cloudflare Worker</text><text x="480" y="254" text-anchor="middle" font-size="11" fill="#a898c2">CORS, rate limit, KB</text>
+            <rect x="620" y="210" width="150" height="60" rx="12" fill="rgba(94,231,255,.10)" stroke="#5ee7ff"/><text x="695" y="236" text-anchor="middle">Claude API</text><text x="695" y="254" text-anchor="middle" font-size="11" fill="#a898c2">grounded answer</text>
+          </g>
+          <g stroke="#a898c2" stroke-width="1.5" fill="none" marker-end="url(#a)">
+            <path d="M140 130 C165 100 170 70 188 62"/><path d="M340 60 H388"/><path d="M520 60 H568"/><path d="M690 60 H733"/>
+            <path d="M140 160 C165 190 170 230 188 240"/><path d="M340 240 H388"/><path d="M570 240 H618"/>
+            <path d="M265 210 C265 160 440 140 452 92" stroke-dasharray="4 4"/>
+          </g>
+          <text x="300" y="150" font-family="ui-monospace,Menlo,monospace" font-size="10" fill="#7d6f98">chat_* events</text>
+        </svg>
+      </div>
+    </section>
+
+    <section id="consent">
+      <h2><span class="n">02</span>Consent first (GDPR / CNIL)</h2>
+      <p>Consent Mode v2 is declared <strong>before</strong> GTM loads, with everything denied by default:</p>
+<pre>gtag('consent', 'default', {
+  ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied',
+  analytics_storage: 'denied', wait_for_update: 500
+});</pre>
+      <ul>
+        <li><strong>Custom banner</strong>, coded by hand: "Refuse all" and "Accept all" have identical styling (refusing is as easy as accepting), granular "Customize" view, nothing pre-ticked.</li>
+        <li>The choice is stored 6 months, then asked again. "Cookie settings" in the footer reopens it at any time.</li>
+        <li>On acceptance: <code>gtag('consent','update')</code> + a <code>consent_update</code> dataLayer event. On withdrawal: <code>consent_withdrawn</code> and the <code>_ga</code> cookies are deleted.</li>
+        <li>GA4 tags require <code>analytics_storage</code> (strictest setting): if a visitor refuses, GA4 is never loaded. <code>_ga</code> cookie lifetime capped at 13 months (<code>cookie_expires</code>).</li>
+        <li>Fonts served by Bunny Fonts (no IP logging) instead of Google Fonts. A <a href="/privacy.html">privacy page</a> documents every processor.</li>
+      </ul>
+    </section>
+
+    <section id="plan">
+      <h2><span class="n">03</span>Tagging plan</h2>
+      <p>One delegated click listener pushes clean, named events to the dataLayer. Parameters are explicit, so GA4 reports stay readable.</p>
+      <div class="scroll"><table>
+        <tr><th>Event</th><th>When</th><th>Key parameters</th></tr>
+        <tr><td><code>github_click</code></td><td>Any GitHub link</td><td>link_url, link_text, link_location</td></tr>
+        <tr><td><code>contact_click</code></td><td>Email link, "Let's connect"</td><td>method, link_location</td></tr>
+        <tr><td><code>project_view</code></td><td>Case study card 60% visible, once</td><td>project_name</td></tr>
+        <tr><td><code>project_click</code></td><td>Demo / code / article / "ask me" links</td><td>project_name, link_url</td></tr>
+        <tr><td><code>cta_click</code></td><td>"View my work"</td><td>link_text, link_location</td></tr>
+        <tr><td><code>form_start</code></td><td>First focus in the contact form</td><td>form_name</td></tr>
+        <tr><td><code>generate_lead</code></td><td>Contact form sent successfully</td><td>form_name, method</td></tr>
+        <tr><td><code>cv_download</code></td><td>Any PDF / data-track="cv" link</td><td>file_name</td></tr>
+        <tr><td><code>chat_open</code></td><td>Chat opened (bird or button)</td><td>link_location</td></tr>
+        <tr><td><code>chat_question</code></td><td>Question asked</td><td>method (suggestion / typed)</td></tr>
+        <tr><td><code>chat_to_contact</code></td><td>Contact link inside the chat</td><td>link_location</td></tr>
+      </table></div>
+      <p>Privacy by design: the <strong>text of typed chat questions is never sent to GA4</strong>, only whether a suggestion or free text was used.</p>
+    </section>
+
+    <section id="ga4">
+      <h2><span class="n">04</span>GTM &amp; GA4 configuration</h2>
+      <h3>Google Tag Manager</h3>
+      <ul>
+        <li><strong>1 Google tag</strong> fired on <code>consent_update</code> (not on page load, since consent is only known after the banner script runs).</li>
+        <li><strong>1 generic GA4 event tag</strong>: event name = <code>{{Event}}</code>, routed by a single regex custom-event trigger. Adding an event to the plan means editing one regex, not creating new tags.</li>
+        <li>8 Data Layer Variables, every change versioned and named (v1 to v7).</li>
+      </ul>
+      <h3>GA4</h3>
+      <ul>
+        <li>Event-scoped custom dimensions: link_location, project_name, method, form_name.</li>
+        <li><code>generate_lead</code> as key event.</li>
+        <li><strong>Internal traffic</strong>: opening the site with <code>?internal=1</code> flags the browser (the parameter is removed from the URL), hits carry <code>tt=internal</code> and an active data filter excludes them.</li>
+      </ul>
+    </section>
+
+    <section id="chat">
+      <h2><span class="n">05</span>The AI assistant (catch the bird)</h2>
+      <p>The flying bird is the chatbot. Click it and it lands on the chat panel. It answers questions about my technical skills and public projects, and nothing else.</p>
+      <ul>
+        <li><strong>Grounded:</strong> a curated, validated knowledge base (skills, projects, methods) is injected server-side; the model is told to answer only from it, cite the project, and say "I don't know" otherwise. No CV and no personal data in it.</li>
+        <li><strong>Secure:</strong> the browser never sees the API key. A Cloudflare Worker holds it as an encrypted secret, accepts requests only from this domain (CORS allowlist), limits each visitor to 20 questions per hour and 600 characters per question.</li>
+        <li><strong>Cheap and capped:</strong> Claude Haiku, a dedicated API workspace with a hard monthly spend limit.</li>
+        <li><strong>Private:</strong> no conversation is stored; the widget warns visitors not to share personal data.</li>
+      </ul>
+      <p>Same approach as my <a href="https://github.com/yasmakia/rag-ga4-tracking-assistant" target="_blank" rel="noopener">RAG GA4 &amp; GTM assistant</a> (ChromaDB retrieval, Hit@1 95%, MRR 0.97), scaled down: the knowledge base is small enough to fit in context, so retrieval is not needed here.</p>
+    </section>
+
+    <section id="lessons">
+      <h2><span class="n">06</span>Debugging notes</h2>
+      <p>What did not work the first time, and how I verified the fix (by reading the actual <code>/g/collect</code> hits, not just the GTM UI).</p>
+      <div class="lesson"><b>Internal traffic</b><p>A <code>traffic_type</code> config parameter set in the GTM Google tag never showed up in the hits. Setting it in the page with <code>gtag('set', {traffic_type:'internal'})</code> did: <code>tt=internal</code> is now on every hit.</p></div>
+      <div class="lesson"><b>Consent timing</b><p>Firing the Google tag on "Initialization" meant it was evaluated before the banner restored a stored consent, so returning visitors were never measured. Firing on <code>consent_update</code> fixed it for both new and returning visitors.</p></div>
+      <div class="lesson"><b>Cookie lifetime</b><p>GA4's default <code>_ga</code> lifetime is 2 years; CNIL guidance is 13 months maximum. Fixed with <code>cookie_expires</code> so the privacy page tells the truth.</p></div>
+      <div class="lesson"><b>Testing hygiene</b><p>Verifying publishes means fighting the GTM CDN cache (up to 15 min) and making sure test helpers never ship. Every change was checked on the live site after deploy.</p></div>
+    </section>
+
+    <section>
+      <h2><span class="n">07</span>Stack</h2>
+      <div class="chips"><span>Google Tag Manager</span><span>GA4</span><span>Consent Mode v2</span><span>JavaScript</span><span>Cloudflare Workers</span><span>Claude API</span><span>GitHub Pages</span><span>Bunny Fonts</span></div>
+      <div class="cta">
+        <a class="btn p" href="/#contact">Talk to me about your tracking</a>
+        <a class="btn g" href="https://github.com/yasmakia/yasmakia.github.io" target="_blank" rel="noopener">See the code ↗</a>
+      </div>
+    </section>
+
+    <footer>&copy; 2026 Yasmine Makia · <a href="/privacy.html">Privacy</a></footer>
+  </main>
+</body>
+</html>
