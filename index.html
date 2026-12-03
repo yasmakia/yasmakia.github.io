@@ -16,6 +16,16 @@
       'wait_for_update': 500
     });
     gtag('set', 'ads_data_redaction', true);
+    // Trafic interne : ouvrir le site avec ?internal=1 (activer) ou ?internal=0 (désactiver)
+    (function(){
+      try{
+        var q = new URLSearchParams(location.search), v = q.get('internal');
+        if(v === '1') localStorage.setItem('ym_internal','1');
+        if(v === '0') localStorage.removeItem('ym_internal');
+        if(v !== null){ q.delete('internal'); history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash); }
+        if(localStorage.getItem('ym_internal') === '1') dataLayer.push({traffic_type:'internal'});
+      }catch(e){}
+    })();
   </script>
   <!-- Google Tag Manager -->
   <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
