@@ -374,5 +374,69 @@ const sh=x.createLinearGradient(0,HZ-40,0,HZ+40);sh.addColorStop(0,'rgba(170,100
 if(!still)requestAnimationFrame(frame);}
 size();addEventListener('resize',size);requestAnimationFrame(frame);})();
 </script>
+
+  <!-- ===== Bannière de consentement (RGPD / CNIL) ===== -->
+  <style>
+    #ym-consent{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:9999;width:min(560px,calc(100% - 32px));
+      background:rgba(27,16,48,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line,rgba(214,170,255,.16));
+      border-radius:16px;padding:22px 22px 18px;color:var(--text,#efe6ff);font-family:Inter,sans-serif;font-size:14px;line-height:1.55;
+      box-shadow:0 20px 60px rgba(0,0,0,.45);display:none}
+    #ym-consent.show{display:block;animation:ymIn .35s ease}
+    @keyframes ymIn{from{opacity:0;transform:translate(-50%,12px)}to{opacity:1;transform:translate(-50%,0)}}
+    #ym-consent h2{margin:0 0 6px;font-size:15px;font-weight:600;color:var(--pink,#f2a7d8)}
+    #ym-consent p{margin:0 0 14px;color:var(--muted,#a898c2)}
+    #ym-consent .ym-row{display:flex;gap:10px;flex-wrap:wrap}
+    #ym-consent .ym-btn{flex:1;min-width:130px;padding:12px 18px;border-radius:10px;font:500 13px Inter,sans-serif;cursor:pointer;
+      background:rgba(255,255,255,.045);color:var(--text,#efe6ff);border:1px solid rgba(242,167,216,.45);transition:.2s}
+    #ym-consent .ym-btn:hover,#ym-consent .ym-btn:focus-visible{background:linear-gradient(135deg,#f2a7d8,#e879c6);color:#2a0f2a;border-color:transparent;outline:none}
+    #ym-consent .ym-link{background:none;border:0;color:var(--muted,#a898c2);text-decoration:underline;cursor:pointer;font:13px Inter,sans-serif;padding:10px 0 0}
+    #ym-consent .ym-prefs{display:none;margin:4px 0 14px;border-top:1px solid var(--line,rgba(214,170,255,.16));padding-top:12px}
+    #ym-consent.custom .ym-prefs{display:block}
+    #ym-consent label{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 0;color:var(--text,#efe6ff)}
+    #ym-consent label small{display:block;color:var(--muted,#a898c2);font-size:12px}
+    #ym-consent input[type=checkbox]{accent-color:#e879c6;width:18px;height:18px}
+    .ym-manage{background:none;border:0;color:inherit;opacity:.7;cursor:pointer;font:inherit;text-decoration:underline;padding:0;margin-left:12px}
+  </style>
+  <div id="ym-consent" role="dialog" aria-modal="false" aria-labelledby="ym-c-title">
+    <h2 id="ym-c-title">Cookies & privacy</h2>
+    <p>I use Google Analytics to understand how visitors use this site (anonymous audience stats). No advertising cookies. You can accept or refuse, and change your choice anytime via "Cookie settings" in the footer.</p>
+    <div class="ym-prefs">
+      <label><span>Strictly necessary<small>Stores your cookie choice. Always on.</small></span><input type="checkbox" checked disabled></label>
+      <label for="ym-c-analytics"><span>Audience measurement (Google Analytics 4)<small>Pages viewed, clicks, scroll. Kept 13 months max.</small></span><input type="checkbox" id="ym-c-analytics"></label>
+    </div>
+    <div class="ym-row">
+      <button type="button" class="ym-btn" data-ym="reject">Refuse all</button>
+      <button type="button" class="ym-btn" data-ym="accept">Accept all</button>
+    </div>
+    <button type="button" class="ym-link" data-ym="custom">Customize</button>
+  </div>
+  <script>
+  (function(){
+    var KEY='ym_consent', MAX=1000*60*60*24*180; // 6 mois (recommandation CNIL)
+    var box=document.getElementById('ym-consent'), cb=document.getElementById('ym-c-analytics');
+    function read(){try{var c=JSON.parse(localStorage.getItem(KEY));if(c&&Date.now()-c.ts<MAX)return c;}catch(e){}return null;}
+    function apply(analytics,source){
+      gtag('consent','update',{analytics_storage:analytics?'granted':'denied'});
+      window.dataLayer.push({event:'consent_update',consent_analytics:analytics?'granted':'denied',consent_source:source});
+    }
+    function save(analytics){
+      try{localStorage.setItem(KEY,JSON.stringify({analytics:analytics,ts:Date.now(),v:1}));}catch(e){}
+      apply(analytics,'banner'); box.classList.remove('show','custom');
+    }
+    function open(){var c=read();cb.checked=!!(c&&c.analytics);box.classList.add('show');}
+    box.addEventListener('click',function(e){var a=e.target.getAttribute('data-ym');
+      if(a==='accept')save(true);
+      else if(a==='reject')save(false);
+      else if(a==='custom'){
+        if(box.classList.contains('custom'))save(cb.checked);
+        else{box.classList.add('custom');e.target.textContent='Save my choices';}
+      }});
+    var c=read(); if(c){apply(c.analytics,'stored');} else {open();}
+    window.ymOpenConsent=function(){box.querySelector('.ym-link').textContent='Customize';open();};
+    var f=document.querySelector('footer .socials')||document.querySelector('footer');
+    if(f){var b=document.createElement('button');b.type='button';b.className='ym-manage';b.textContent='Cookie settings';b.onclick=window.ymOpenConsent;f.appendChild(b);}
+  })();
+  </script>
+  <!-- ===== Fin bannière de consentement ===== -->
 </body>
 </html>
