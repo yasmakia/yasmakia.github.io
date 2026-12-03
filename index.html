@@ -327,7 +327,7 @@ cf.addEventListener('submit',async e=>{e.preventDefault();const b=cf.querySelect
 try{const d=Object.fromEntries(new FormData(cf));d._subject='New message from yasminemakia.com — '+d.name;d._template='table';
 const r=await fetch('https://formsubmit.co/ajax/makiayasmina@gmail.com',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(d)});
 const j=await r.json();if(!r.ok||j.success===false||j.success==='false')throw 0;
-cf.reset();st.className='fstatus ok';st.textContent='✓ Thank you! Your message has been sent. I\'ll get back to you soon.';}
+cf.reset();window.dataLayer=window.dataLayer||[];window.dataLayer.push({event:'generate_lead',form_name:'contact',method:'contact_form'});st.className='fstatus ok';st.textContent='✓ Thank you! Your message has been sent. I\'ll get back to you soon.';}
 catch(_){st.className='fstatus err';st.textContent='Oops, something went wrong. Please email me directly at makiayasmina@gmail.com';}
 b.disabled=false;b.textContent='Send message →';});
 
@@ -375,6 +375,62 @@ if(!still)requestAnimationFrame(frame);}
 size();addEventListener('resize',size);requestAnimationFrame(frame);})();
 </script>
 
+  <!-- ===== Plan de marquage : événements dataLayer (ym-tracking) ===== -->
+  <script>
+  (function(){
+    window.dataLayer = window.dataLayer || [];
+    function push(o){ window.dataLayer.push(o); }
+    function zone(el){
+      var s = el.closest('[data-track-location],section[id],header,nav,footer');
+      if(!s) return 'other';
+      return s.getAttribute('data-track-location') || s.id || s.tagName.toLowerCase();
+    }
+    function label(el){ return (el.getAttribute('aria-label') || el.innerText || '').replace(/\s+/g,' ').replace(/[→↗]/g,'').trim().slice(0,100); }
+
+    // 1. Clics : délégation sur tout le document
+    document.addEventListener('click', function(e){
+      var a = e.target.closest('a,button'); if(!a) return;
+      var href = a.getAttribute('href') || '', loc = zone(a), txt = label(a), type = a.getAttribute('data-track');
+
+      if(type === 'cv' || /\.pdf($|[?#])/i.test(href) || /\bcv\b|resume/i.test(href)){
+        push({event:'cv_download', link_url:a.href, link_text:txt, link_location:loc, file_name:href.split('/').pop()});
+      } else if(/github\.com/i.test(href)){
+        push({event:'github_click', link_url:a.href, link_text:txt, link_location:loc});
+      } else if(/^mailto:/i.test(href)){
+        push({event:'contact_click', method:'email', link_text:txt, link_location:loc});
+      } else if(/linkedin\.com/i.test(href)){
+        push({event:'contact_click', method:'linkedin', link_url:a.href, link_text:txt, link_location:loc});
+      } else if(href === '#contact'){
+        push({event:'contact_click', method:'cta_contact_section', link_text:txt, link_location:loc});
+      } else if(type === 'project' || a.closest('article.case')){
+        var c = a.closest('article.case'), h = c && c.querySelector('h3,h4,h2');
+        push({event:'project_click', project_name:(a.getAttribute('data-project') || (h && h.innerText) || txt).trim(), link_url:a.href||'', link_location:loc});
+      } else if(href === '#work'){
+        push({event:'cta_click', link_text:txt, link_location:loc, cta_target:'work'});
+      }
+    }, true);
+
+    // 2. Projets vus : une étude de cas visible à 60 % = project_view (1 fois par page)
+    if('IntersectionObserver' in window){
+      var seen = {};
+      var pio = new IntersectionObserver(function(es){
+        es.forEach(function(en){
+          if(!en.isIntersecting) return;
+          var h = en.target.querySelector('h3,h4,h2'), name = h ? h.innerText.trim() : 'unknown';
+          if(seen[name]) return; seen[name] = 1;
+          push({event:'project_view', project_name:name, project_position:[].indexOf.call(document.querySelectorAll('article.case'), en.target)+1});
+          pio.unobserve(en.target);
+        });
+      }, {threshold:.6});
+      document.querySelectorAll('article.case').forEach(function(c){ pio.observe(c); });
+    }
+
+    // 3. Formulaire : début de saisie (form_start), une seule fois
+    var f = document.getElementById('cform'), started = false;
+    if(f) f.addEventListener('focusin', function(){ if(started) return; started = true; push({event:'form_start', form_name:'contact'}); });
+  })();
+  </script>
+  <!-- ===== Fin plan de marquage ===== -->
   <!-- ===== Bannière de consentement (RGPD / CNIL) ===== -->
   <style>
     #ym-consent{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:9999;width:min(560px,calc(100% - 32px));
