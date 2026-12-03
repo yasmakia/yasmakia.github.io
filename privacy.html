@@ -58,7 +58,7 @@
     .orb.open .shackle{transform:translateY(-5px) rotate(-18deg)}
     .dot{position:absolute;width:6px;height:6px;border-radius:50%;background:var(--pink);box-shadow:0 0 10px var(--pink);top:50%;left:50%;
       animation:orbit var(--d) linear infinite;opacity:.9}
-    @keyframes orbit{from{transform:rotate(var(--a)) translateX(var(--r)) rotate(calc(-1*var(--a)))}to{transform:rotate(calc(var(--a) + 360deg)) translateX(var(--r)) rotate(calc(-1*var(--a) - 360deg))}}
+    @keyframes orbit{from{transform:rotate(var(--a)) translateX(calc(var(--r)*var(--k,1))) rotate(calc(-1*var(--a)))}to{transform:rotate(calc(var(--a) + 360deg)) translateX(calc(var(--r)*var(--k,1))) rotate(calc(-1*var(--a) - 360deg))}}
 
     /* stats */
     .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:8px 0 22px}
@@ -122,7 +122,7 @@
     footer{margin-top:48px;color:var(--muted);font-size:13px;text-align:center;opacity:.8}
     footer .sig{font-family:"Playfair Display",Georgia,serif;font-style:italic;color:var(--pink);font-size:15px}
 
-    @media (max-width:700px){.hero{grid-template-columns:1fr;text-align:left}.orb{width:200px;order:-1;margin:0}.stats{grid-template-columns:repeat(2,1fr)}.rights{grid-template-columns:repeat(2,1fr)}section.card{padding-left:24px;padding-top:68px}.num{top:14px}}
+    @media (max-width:700px){.wrap{padding:28px 18px 80px}.hero{grid-template-columns:1fr;text-align:center;justify-items:center;margin-top:24px}.hero>div{display:flex;flex-direction:column;align-items:center}.lead{margin:0 auto}.orb{width:210px;order:-1;margin:0 auto 4px;--k:.72}h1{font-size:clamp(36px,11vw,48px)}.flow{gap:6px}.flow .node{padding:7px 9px}.console>div{padding:20px 18px}.switch{align-items:flex-start}.stats{grid-template-columns:repeat(2,1fr)}.rights{grid-template-columns:repeat(2,1fr)}section.card{padding-left:24px;padding-top:68px}.num{top:14px}}
     @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}section.card{opacity:1;transform:none}}
   </style>
 </head>
