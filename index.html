@@ -399,7 +399,7 @@ size();addEventListener('resize',size);requestAnimationFrame(frame);})();
   </style>
   <div id="ym-consent" role="dialog" aria-modal="false" aria-labelledby="ym-c-title">
     <h2 id="ym-c-title">Cookies & privacy</h2>
-    <p>I use Google Analytics to understand how visitors use this site (anonymous audience stats). No advertising cookies. You can accept or refuse, and change your choice anytime via "Cookie settings" in the footer.</p>
+    <p>I use Google Analytics to understand how visitors use this site (anonymous audience stats). No advertising cookies. You can accept or refuse, and change your choice anytime via "Cookie settings" in the footer. <a href="/privacy.html" style="color:var(--pink,#f2a7d8)">Privacy policy</a></p>
     <div class="ym-prefs">
       <label><span>Strictly necessary<small>Stores your cookie choice. Always on.</small></span><input type="checkbox" checked disabled></label>
       <label for="ym-c-analytics"><span>Audience measurement (Google Analytics 4)<small>Pages viewed, clicks, scroll. Kept 13 months max.</small></span><input type="checkbox" id="ym-c-analytics"></label>
@@ -419,7 +419,18 @@ size();addEventListener('resize',size);requestAnimationFrame(frame);})();
       gtag('consent','update',{analytics_storage:analytics?'granted':'denied'});
       window.dataLayer.push({event:'consent_update',consent_analytics:analytics?'granted':'denied',consent_source:source});
     }
+    function clearGA(){
+      var host=location.hostname.replace(/^www\./,''), doms=['', host, '.'+host];
+      document.cookie.split(';').forEach(function(c){
+        var n=c.split('=')[0].trim();
+        if(/^_ga(_|$)|^_gid$|^_gat/.test(n)) doms.forEach(function(d){
+          document.cookie=n+'=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/'+(d?'; domain='+d:'');
+        });
+      });
+    }
     function save(analytics){
+      var prev=read(); if(!analytics) clearGA();
+      if(!analytics && prev && prev.analytics){ window.dataLayer.push({event:'consent_withdrawn'}); }
       try{localStorage.setItem(KEY,JSON.stringify({analytics:analytics,ts:Date.now(),v:1}));}catch(e){}
       apply(analytics,'banner'); box.classList.remove('show','custom');
     }
@@ -431,10 +442,11 @@ size();addEventListener('resize',size);requestAnimationFrame(frame);})();
         if(box.classList.contains('custom'))save(cb.checked);
         else{box.classList.add('custom');e.target.textContent='Save my choices';}
       }});
-    var c=read(); if(c){apply(c.analytics,'stored');} else {open();}
+    var c=read(); if(c){ if(!c.analytics) clearGA(); apply(c.analytics,'stored');} else {open();}
+    if(location.hash==='#cookie-settings'){ open(); }
     window.ymOpenConsent=function(){box.querySelector('.ym-link').textContent='Customize';open();};
     var f=document.querySelector('footer .socials')||document.querySelector('footer');
-    if(f){var b=document.createElement('button');b.type='button';b.className='ym-manage';b.textContent='Cookie settings';b.onclick=window.ymOpenConsent;f.appendChild(b);}
+    if(f){var b=document.createElement('button');b.type='button';b.className='ym-manage';b.textContent='Cookie settings';b.onclick=window.ymOpenConsent;f.appendChild(b);var p=document.createElement('a');p.href='/privacy.html';p.className='ym-manage';p.textContent='Privacy';f.appendChild(p);}
   })();
   </script>
   <!-- ===== Fin bannière de consentement ===== -->
