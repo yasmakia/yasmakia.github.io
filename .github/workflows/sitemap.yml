@@ -1,0 +1,36 @@
+name: Update sitemap
+
+on:
+  push:
+    branches: [main]
+    paths: ["**.html"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sitemap:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate sitemap.xml from HTML pages
+        run: |
+          today=$(date -u +%F)
+          {
+            echo '<?xml version="1.0" encoding="UTF-8"?>'
+            echo '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+            for f in $(git ls-files '*.html' | grep -v '^404.html$' | sort); do
+              if [ "$f" = "index.html" ]; then path=""; else path="$f"; fi
+              echo "  <url><loc>https://yasminemakia.com/${path}</loc><lastmod>${today}</lastmod></url>"
+            done
+            echo '</urlset>'
+          } > sitemap.xml
+      - name: Commit if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git diff --quiet sitemap.xml; then echo "Sitemap unchanged"; exit 0; fi
+          git add sitemap.xml
+          git commit -m "Update sitemap.xml"
+          git push
