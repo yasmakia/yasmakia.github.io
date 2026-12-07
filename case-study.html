@@ -181,6 +181,7 @@
       <div class="lesson"><b>Consent timing</b><p>Firing the Google tag on "Initialization" meant it was evaluated before the banner restored a stored consent, so returning visitors were never measured. Firing on <code>consent_update</code> fixed it for both new and returning visitors.</p></div>
       <div class="lesson"><b>Cookie lifetime</b><p>GA4's default <code>_ga</code> lifetime is 2 years; CNIL guidance is 13 months maximum. Fixed with <code>cookie_expires</code> so the privacy page tells the truth.</p></div>
       <div class="lesson"><b>Testing hygiene</b><p>Verifying publishes means fighting the GTM CDN cache (up to 15 min) and making sure test helpers never ship. Every change was checked on the live site after deploy.</p></div>
+      <div class="cta"><a class="btn g" href="https://dev.to/yasmakia/4-ga4-gtm-bugs-i-found-while-tracking-my-own-portfolio-5d7m" target="_blank" rel="noopener">Read the full debugging story on dev.to ↗</a></div>
     </section>
 
     <section>
