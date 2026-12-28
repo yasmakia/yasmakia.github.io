@@ -16,6 +16,12 @@
       'wait_for_update': 500
     });
     gtag('set', 'ads_data_redaction', true);
+    // GTM garde les anciennes valeurs du dataLayer : on vide les paramètres à chaque événement,
+    // sinon ceux du clic précédent partent avec l'événement suivant.
+    window.ymTrack = function(o){
+      dataLayer.push(Object.assign({link_url:undefined, link_text:undefined, link_location:undefined,
+        method:undefined, project_name:undefined, form_name:undefined, file_name:undefined}, o));
+    };
     // Trafic interne : ouvrir le site avec ?internal=1 (activer) ou ?internal=0 (désactiver)
     (function(){
       try{
@@ -338,7 +344,7 @@ cf.addEventListener('submit',async e=>{e.preventDefault();const b=cf.querySelect
 try{const d=Object.fromEntries(new FormData(cf));d._subject='New message from yasminemakia.com — '+d.name;d._template='table';
 const r=await fetch('https://formsubmit.co/ajax/makiayasmina@gmail.com',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(d)});
 const j=await r.json();if(!r.ok||j.success===false||j.success==='false')throw 0;
-cf.reset();window.dataLayer=window.dataLayer||[];window.dataLayer.push({event:'generate_lead',form_name:'contact',method:'contact_form'});st.className='fstatus ok';st.textContent='✓ Thank you! Your message has been sent. I\'ll get back to you soon.';}
+cf.reset();window.ymTrack({event:'generate_lead',form_name:'contact',method:'contact_form'});st.className='fstatus ok';st.textContent='✓ Thank you! Your message has been sent. I\'ll get back to you soon.';}
 catch(_){st.className='fstatus err';st.textContent='Oops, something went wrong. Please email me directly at makiayasmina@gmail.com';}
 b.disabled=false;b.textContent='Send message →';});
 
@@ -500,7 +506,7 @@ size();addEventListener('resize',size);requestAnimationFrame(frame);})();
         log=box.querySelector('.log'), form=box.querySelector('form'), input=form.querySelector('input'), send=form.querySelector('button'),
         chips=box.querySelector('.chips'), ring=box.querySelector('.ring'), history=[], opened=false, n=0, tipUntil=0;
     window.dataLayer=window.dataLayer||[];
-    function dl(o){ window.dataLayer.push(o); }
+    function dl(o){ window.ymTrack(o); }
     function isOpen(){ return box.classList.contains('open'); }
 
     function add(text, who){ var d=document.createElement('div'); d.className='m '+who; d.textContent=text; log.appendChild(d); log.scrollTop=log.scrollHeight; return d; }
@@ -570,7 +576,7 @@ size();addEventListener('resize',size);requestAnimationFrame(frame);})();
   <script>
   (function(){
     window.dataLayer = window.dataLayer || [];
-    function push(o){ window.dataLayer.push(o); }
+    function push(o){ window.ymTrack(o); }
     function zone(el){
       var s = el.closest('[data-track-location],section[id],header,nav,footer');
       if(!s) return 'other';
