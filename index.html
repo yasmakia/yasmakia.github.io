@@ -20,7 +20,8 @@
     // sinon ceux du clic précédent partent avec l'événement suivant.
     window.ymTrack = function(o){
       dataLayer.push(Object.assign({link_url:undefined, link_text:undefined, link_location:undefined,
-        method:undefined, project_name:undefined, form_name:undefined, file_name:undefined}, o));
+        method:undefined, project_name:undefined, form_name:undefined, file_name:undefined,
+        cta_target:undefined, project_position:undefined}, o));
     };
     // Trafic interne : ouvrir le site avec ?internal=1 (activer) ou ?internal=0 (désactiver)
     (function(){
@@ -627,9 +628,9 @@ size();addEventListener('resize',size);requestAnimationFrame(frame);})();
       document.querySelectorAll('article.case').forEach(function(c){ pio.observe(c); });
     }
 
-    // 3. Formulaire : début de saisie (form_start), une seule fois
+    // 3. Formulaire : début de saisie (contact_form_start), une seule fois
     var f = document.getElementById('cform'), started = false;
-    if(f) f.addEventListener('focusin', function(){ if(started) return; started = true; push({event:'form_start', form_name:'contact'}); });
+    if(f) f.addEventListener('focusin', function(){ if(started) return; started = true; push({event:'contact_form_start', form_name:'contact'}); });
   })();
   </script>
   <!-- ===== Fin plan de marquage ===== -->
