@@ -20,7 +20,8 @@
     // sinon ceux du clic précédent partent avec l'événement suivant.
     window.ymTrack = function(o){
       dataLayer.push(Object.assign({link_url:undefined, link_text:undefined, link_location:undefined,
-        method:undefined, project_name:undefined, form_name:undefined, file_name:undefined}, o));
+        method:undefined, project_name:undefined, form_name:undefined, file_name:undefined,
+        cta_target:undefined, project_position:undefined}, o));
     };
     // Trafic interne : ouvrir le site avec ?internal=1 (activer) ou ?internal=0 (désactiver)
     (function(){
@@ -174,10 +175,10 @@
         <tr><th>Event</th><th>When</th><th>Key parameters</th></tr>
         <tr><td><code>github_click</code></td><td>Any GitHub link</td><td>link_url, link_text, link_location</td></tr>
         <tr><td><code>contact_click</code></td><td>Email link, "Let's connect"</td><td>method, link_location</td></tr>
-        <tr><td><code>project_view</code></td><td>Case study card 60% visible, once</td><td>project_name</td></tr>
+        <tr><td><code>project_view</code></td><td>Case study card 60% visible, once</td><td>project_name, project_position</td></tr>
         <tr><td><code>project_click</code></td><td>Demo / code / article / "ask me" links</td><td>project_name, link_url</td></tr>
-        <tr><td><code>cta_click</code></td><td>"View my work"</td><td>link_text, link_location</td></tr>
-        <tr><td><code>form_start</code></td><td>First focus in the contact form</td><td>form_name</td></tr>
+        <tr><td><code>cta_click</code></td><td>"View my work"</td><td>link_text, link_location, cta_target</td></tr>
+        <tr><td><code>contact_form_start</code></td><td>First focus in the contact form</td><td>form_name</td></tr>
         <tr><td><code>generate_lead</code></td><td>Contact form sent successfully</td><td>form_name, method</td></tr>
         <tr><td><code>cv_download</code></td><td>Any PDF / data-track="cv" link</td><td>file_name</td></tr>
         <tr><td><code>chat_open</code></td><td>Chat opened (bird or button)</td><td>link_location</td></tr>
@@ -193,7 +194,7 @@
       <ul>
         <li><strong>1 Google tag</strong> fired on <code>consent_update</code> (not on page load, since consent is only known after the banner script runs).</li>
         <li><strong>1 generic GA4 event tag</strong>: event name = <code>{{Event}}</code>, routed by a single regex custom-event trigger. Adding an event to the plan means editing one regex, not creating new tags.</li>
-        <li>8 Data Layer Variables, every change versioned and named (v1 to v7).</li>
+        <li>10 Data Layer Variables, every change versioned and named (v1 to v7).</li>
       </ul>
       <h3>GA4</h3>
       <ul>
@@ -221,7 +222,7 @@
       <div class="lesson"><b>Internal traffic</b><p>A <code>traffic_type</code> config parameter set in the GTM Google tag never showed up in the hits. Setting it in the page with <code>gtag('set', {traffic_type:'internal'})</code> did: <code>tt=internal</code> is now on every hit.</p></div>
       <div class="lesson"><b>Consent timing</b><p>Firing the Google tag on "Initialization" meant it was evaluated before the banner restored a stored consent, so returning visitors were never measured. Firing on <code>consent_update</code> fixed it for both new and returning visitors.</p></div>
       <div class="lesson"><b>Cookie lifetime</b><p>GA4's default <code>_ga</code> lifetime is 2 years; CNIL guidance is 13 months maximum. Fixed with <code>cookie_expires</code> so the privacy page tells the truth.</p></div>
-      <div class="lesson"><b>Stale parameters</b><p>GTM remembers dataLayer values until something overwrites them. With one generic tag, <code>form_start</code> could leave with the <code>method</code> and <code>link_location</code> of an earlier click. No error, just wrong reports. Every event now goes through one function that resets all 7 parameters first.</p></div>
+      <div class="lesson"><b>Stale parameters</b><p>GTM remembers dataLayer values until something overwrites them. With one generic tag, the form event could leave with the <code>method</code> and <code>link_location</code> of an earlier click. No error, just wrong reports. Every event now goes through one function that resets every parameter first.</p></div>
       <div class="lesson"><b>Testing hygiene</b><p>Verifying publishes means fighting the GTM CDN cache (up to 15 min) and making sure test helpers never ship. Every change was checked on the live site after deploy.</p></div>
       <div class="cta"><a class="btn g" href="https://dev.to/yasmakia/4-ga4-gtm-bugs-i-found-while-tracking-my-own-portfolio-5d7m" target="_blank" rel="noopener">Read the full debugging story on dev.to ↗</a></div>
     </section>
