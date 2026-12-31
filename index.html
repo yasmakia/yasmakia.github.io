@@ -342,11 +342,11 @@ const io=new IntersectionObserver(e=>e.forEach(x=>x.isIntersecting&&x.target.cla
 document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
 const cf=document.getElementById('cform'),st=document.getElementById('fstatus');
 cf.addEventListener('submit',async e=>{e.preventDefault();const b=cf.querySelector('button');b.disabled=true;b.textContent='Sending…';st.className='fstatus';st.textContent='';
-try{const d=Object.fromEntries(new FormData(cf));d._subject='New message from yasminemakia.com — '+d.name;d._template='table';
-const r=await fetch('https://formsubmit.co/ajax/makiayasmina@gmail.com',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(d)});
-const j=await r.json();if(!r.ok||j.success===false||j.success==='false')throw 0;
+try{const d=Object.fromEntries(new FormData(cf));if(d._honey)return;delete d._honey;d.access_key='f2b78cb5-2e46-447d-b7ce-60d31563f6f6';d.subject='New message from yasminemakia.com — '+d.name;
+const r=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(d)});
+const j=await r.json();if(!r.ok||j.success!==true)throw 0;
 cf.reset();window.ymTrack({event:'generate_lead',form_name:'contact',method:'contact_form'});st.className='fstatus ok';st.textContent='✓ Thank you! Your message has been sent. I\'ll get back to you soon.';}
-catch(_){st.className='fstatus err';st.textContent='Oops, something went wrong. Please email me directly at makiayasmina@gmail.com';}
+catch(_){st.className='fstatus err';st.textContent='Oops, something went wrong. ';const m=document.createElement('a');m.href='mailto:makiayasmina@gmail.com?subject='+encodeURIComponent('Message from yasminemakia.com')+'&body='+encodeURIComponent(cf.elements.message.value);m.textContent='Send this message by email instead';m.style.textDecoration='underline';st.appendChild(m);}
 b.disabled=false;b.textContent='Send message →';});
 
 (function(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
